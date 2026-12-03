@@ -6,16 +6,16 @@ use crate::models::User;
 use crate::routes;
 
 async fn ensure_sqlite_file() {
-    if let Ok(db_url) = std::env::var("DATABASE_URL") {
-        if db_url.starts_with("sqlite://") {
-            let path_str = db_url.strip_prefix("sqlite://").unwrap_or(&db_url);
-            let path = std::path::Path::new(path_str);
-            if let Some(parent) = path.parent() {
-                std::fs::create_dir_all(parent).ok();
-            }
-            if !path.exists() {
-                std::fs::File::create(path).ok();
-            }
+    if let Ok(db_url) = std::env::var("DATABASE_URL")
+        && db_url.starts_with("sqlite://")
+    {
+        let path_str = db_url.strip_prefix("sqlite://").unwrap_or(&db_url);
+        let path = std::path::Path::new(path_str);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).ok();
+        }
+        if !path.exists() {
+            std::fs::File::create(path).ok();
         }
     }
 }
