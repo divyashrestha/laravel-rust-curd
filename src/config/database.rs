@@ -7,6 +7,10 @@ fn database(env: &Env) -> Database {
 
     database
         .add_connection(
+            "sqlite",
+            ConnectionConfig::new("sqlite://database.sqlite"),
+        )
+        .add_connection(
             "postgres",
             ConnectionConfig::new("postgres://postgres@127.0.0.1/laravel"),
         )
