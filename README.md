@@ -27,9 +27,9 @@ A full-stack CRUD application built with Laravel for Rust, featuring:
    cp .env.example .env
    ```
 
-3. Install Rust dependencies:
+3. Run database migrations:
    ```bash
-   cargo build
+   laravel migrate
    ```
 
 4. Install Node dependencies:
@@ -37,28 +37,9 @@ A full-stack CRUD application built with Laravel for Rust, featuring:
    npm install
    ```
 
-5. Run database migrations:
+5. Start the development server:
    ```bash
-   cargo run -- migrate
-   ```
-
-6. Build the frontend:
-   ```bash
-   npm run build
-   ```
-
-7. Start the development server:
-   ```bash
-   cargo run
-   ```
-
-   Or run with hot-reload:
-   ```bash
-   # Terminal 1 - Rust server
-   cargo run
-   
-   # Terminal 2 - Vite dev server
-   npm run dev
+   laravel dev
    ```
 
 The application will be available at `http://localhost:8000`.
