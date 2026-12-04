@@ -2,7 +2,7 @@ use laravel::model::{BelongsTo, BelongsToMany, HasMany, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
-use crate::models::{Category, Comment, Tag, User};
+use crate::models::{Category, Comment, Media, Tag, User};
 
 #[model(searchable)]
 pub struct Post {
@@ -10,6 +10,7 @@ pub struct Post {
     pub uuid: Uuid,
     pub user_id: u64,
     pub category_id: Option<u64>,
+    pub featured_media_id: Option<u64>,
     #[search]
     pub title: String,
     pub slug: String,
@@ -17,7 +18,6 @@ pub struct Post {
     #[search(full_text)]
     pub markdown_body: String,
     pub html_body: String,
-    // pub featured_media_id: Option<u64>,
     #[search(filterable)]
     pub status: String,
     #[search(filterable, sortable)]
@@ -33,8 +33,8 @@ pub struct Post {
     pub user: BelongsTo<User>,
     #[belongs_to]
     pub category: BelongsTo<Option<Category>>,
-    // #[belongs_to(foreign_key = "featured_media_id", owner_key = "id")]
-    // pub media: BelongsTo<Option<Media>>,
+    #[belongs_to(foreign_key = "featured_media_id", owner_key = "id")]
+    pub media: BelongsTo<Option<Media>>,
     #[has_many]
     pub comments: HasMany<Comment>,
     #[belongs_to_many]

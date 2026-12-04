@@ -9,6 +9,7 @@ use crate::models::{AdminPolicy, User};
 pub mod posts;
 pub mod categories;
 pub mod tags;
+pub mod media;
 
 #[laravel::input]
 #[validate(authenticated)]

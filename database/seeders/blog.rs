@@ -88,7 +88,7 @@ pub async fn blog() -> laravel::Result<()> {
             _ => None,
         };
 
-        let mut post = create!(Post {
+        let post = create!(Post {
             uuid: laravel::str::uuid7(),
             user_id: authors[i % authors.len()].id,
             category_id: Some(category_ids[i % category_ids.len()]),
@@ -106,8 +106,9 @@ pub async fn blog() -> laravel::Result<()> {
         .await?;
 
         // Attach two tags to each post.
+        let tag_ids_to_attach = [tag_ids[i % tag_ids.len()], tag_ids[(i + 3) % tag_ids.len()]];
         post.tags()
-            .attach(&[tag_ids[i % tag_ids.len()], tag_ids[(i + 3) % tag_ids.len()]])
+            .attach(&tag_ids_to_attach)
             .await?;
     }
 

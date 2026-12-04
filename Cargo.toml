@@ -11,7 +11,8 @@ name = "app"
 
 [dependencies]
 ammonia = "4.2.5"
-laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite", "redis", "sqs", "search"] }
+image = "0.25.10"
+laravel-rust = { version = "0.1", features = ["database-postgres", "database-sqlite", "redis", "sqs", "search", "s3"] }
 mimalloc = "0.1"
 pulldown-cmark = "0.13.6"
 serde = { version = "1", features = ["derive"] }

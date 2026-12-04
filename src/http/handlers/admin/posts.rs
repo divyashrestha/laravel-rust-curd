@@ -74,7 +74,7 @@ pub async fn store(
     let reading_time = markdown::reading_time_minutes(&form.markdown_body);
     let slug = slug::unique_for_post(&form.title, None).await;
 
-    let mut post = create!(Post {
+    let post = create!(Post {
         user_id: user.id,
         uuid: laravel::str::uuid7(),
         title: form.title.clone(),

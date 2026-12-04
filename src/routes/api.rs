@@ -35,6 +35,11 @@ pub fn routes(route: &mut Router) {
             route.post("/tags", admin::tags::store);
             route.put("/tags/{id}", admin::tags::update_tag);
             route.delete("/tags/{id}", admin::tags::destroy);
+
+            route.get("/media", admin::media::index);
+            route.get("/media/{id}", admin::media::show);
+            route.post("/media", admin::media::store);
+            route.delete("/media/{id}", admin::media::destroy);
         });
 
     route.fallback(async || laravel::abort(404));
