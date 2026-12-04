@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::models::{Tag, TagPolicy, User};
+use crate::services::cache::invalidate_tag_caches;
 
 #[laravel::input(fills = Tag)]
 #[validate(authenticated)]
@@ -53,6 +54,9 @@ pub async fn store(
     })
     .await?;
 
+    // Invalidate tag caches.
+    invalidate_tag_caches().await?;
+
     Ok(Json(json!({ "data": tag })))
 }
 
@@ -69,6 +73,9 @@ pub async fn update_tag(
         update!(tag { name: name.clone(), slug: name.slug() }).await?;
     }
 
+    // Invalidate tag caches.
+    invalidate_tag_caches().await?;
+
     let tag = Tag::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     Ok(Json(json!({ "data": tag })))
 }
@@ -81,6 +88,9 @@ pub async fn destroy(
 
     let tag = Tag::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     tag.delete().await?;
+
+    // Invalidate tag caches.
+    invalidate_tag_caches().await?;
 
     Ok(Json(json!({ "deleted": true })))
 }

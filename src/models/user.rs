@@ -1,9 +1,9 @@
 use laravel::auth::{Authenticatable, RememberToken};
 use laravel::hash::PasswordHash;
-use laravel::model::{BelongsTo, Faker, IntoCreate, create, factory, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::Role;
+use crate::models::{Post, Role};
 
 #[model]
 #[derive(Authenticatable)]
@@ -22,6 +22,8 @@ pub struct User {
 
     #[belongs_to]
     pub role: BelongsTo<Option<Role>>,
+    #[has_many]
+    pub posts: HasMany<Post>,
 }
 
 impl User {

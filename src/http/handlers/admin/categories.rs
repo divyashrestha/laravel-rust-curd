@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::models::{Category, CategoryPolicy, User};
+use crate::services::cache::invalidate_category_caches;
 
 #[laravel::input(fills = Category)]
 #[validate(authenticated)]
@@ -53,6 +54,9 @@ pub async fn store(
     })
     .await?;
 
+    // Invalidate category caches.
+    invalidate_category_caches().await?;
+
     Ok(Json(json!({ "data": category })))
 }
 
@@ -69,6 +73,9 @@ pub async fn update_category(
         update!(category { name: name.clone(), slug: name.slug() }).await?;
     }
 
+    // Invalidate category caches.
+    invalidate_category_caches().await?;
+
     let category = Category::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     Ok(Json(json!({ "data": category })))
 }
@@ -81,6 +88,9 @@ pub async fn destroy(
 
     let category = Category::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     category.delete().await?;
+
+    // Invalidate category caches.
+    invalidate_category_caches().await?;
 
     Ok(Json(json!({ "deleted": true })))
 }

@@ -5,6 +5,7 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::models::{Media, MediaPolicy, User};
+use crate::services::cache::invalidate_media_caches;
 use crate::services::media::generate_variants;
 
 #[laravel::input]
@@ -68,6 +69,9 @@ pub async fn store(
     })
     .await?;
 
+    // Invalidate media caches.
+    invalidate_media_caches().await?;
+
     Ok(Json(json!({ "data": media })))
 }
 
@@ -84,6 +88,9 @@ pub async fn destroy(
         .map_err(|e| laravel::Error::msg(format!("Failed to delete file: {e}")))?;
 
     media.delete().await?;
+
+    // Invalidate media caches.
+    invalidate_media_caches().await?;
 
     Ok(Json(json!({ "deleted": true })))
 }

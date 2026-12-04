@@ -6,6 +6,7 @@ use serde_json::json;
 
 use crate::models::{Post, PostPolicy, Tag, User};
 use crate::services::{markdown, slug};
+use crate::services::cache::invalidate_post_caches;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -90,6 +91,9 @@ pub async fn store(
     })
     .await?;
 
+    // Invalidate post caches.
+    invalidate_post_caches(None).await?;
+
     Ok(Json(json!({ "data": post })))
 }
 
@@ -131,6 +135,9 @@ pub async fn update_post(
         attach_tags(&mut post, tag_ids).await?;
     }
 
+    // Invalidate post caches.
+    invalidate_post_caches(Some(&post.slug)).await?;
+
     let post = Post::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     Ok(Json(json!({ "data": post })))
 }
@@ -142,7 +149,11 @@ pub async fn destroy(
     let post = Post::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(PostPolicy::delete, &post).await?;
 
+    let slug = post.slug.clone();
     post.delete().await?;
+
+    // Invalidate post caches.
+    invalidate_post_caches(Some(&slug)).await?;
 
     Ok(Json(json!({ "deleted": true })))
 }
@@ -161,6 +172,9 @@ pub async fn publish(
     })
     .await?;
 
+    // Invalidate post caches.
+    invalidate_post_caches(Some(&post.slug)).await?;
+
     Ok(Json(json!({ "data": post })))
 }
 
@@ -172,6 +186,9 @@ pub async fn archive(
     user.authorize(PostPolicy::publish, &post).await?;
 
     update!(post { status: "archived" }).await?;
+
+    // Invalidate post caches.
+    invalidate_post_caches(Some(&post.slug)).await?;
 
     Ok(Json(json!({ "data": post })))
 }

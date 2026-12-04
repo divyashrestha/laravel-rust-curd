@@ -33,8 +33,8 @@ pub struct Post {
     pub user: BelongsTo<User>,
     #[belongs_to]
     pub category: BelongsTo<Option<Category>>,
-    #[belongs_to(foreign_key = "featured_media_id", owner_key = "id")]
-    pub media: BelongsTo<Option<Media>>,
+    // #[belongs_to(foreign_key = "featured_media_id", owner_key = "id")]
+    // pub media: BelongsTo<Option<Media>>,
     #[has_many]
     pub comments: HasMany<Comment>,
     #[belongs_to_many]
