@@ -2,7 +2,7 @@ use laravel::model::{BelongsTo, BelongsToMany, HasMany, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
-use crate::models::{Category, Comment, Media, Tag, User};
+use crate::models::{Category, Comment, Tag, User};
 
 #[model(searchable)]
 pub struct Post {

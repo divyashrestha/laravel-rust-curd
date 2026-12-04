@@ -15,6 +15,26 @@ pub fn routes(route: &mut Router) {
             route.get("/users/{id}", admin::show);
             route.put("/users/{id}/role", admin::update_role);
             route.delete("/users/{id}", admin::destroy);
+
+            route.get("/posts", admin::posts::index);
+            route.get("/posts/{id}", admin::posts::show);
+            route.post("/posts", admin::posts::store);
+            route.put("/posts/{id}", admin::posts::update_post);
+            route.delete("/posts/{id}", admin::posts::destroy);
+            route.post("/posts/{id}/publish", admin::posts::publish);
+            route.post("/posts/{id}/archive", admin::posts::archive);
+
+            route.get("/categories", admin::categories::index);
+            route.get("/categories/{id}", admin::categories::show);
+            route.post("/categories", admin::categories::store);
+            route.put("/categories/{id}", admin::categories::update_category);
+            route.delete("/categories/{id}", admin::categories::destroy);
+
+            route.get("/tags", admin::tags::index);
+            route.get("/tags/{id}", admin::tags::show);
+            route.post("/tags", admin::tags::store);
+            route.put("/tags/{id}", admin::tags::update_tag);
+            route.delete("/tags/{id}", admin::tags::destroy);
         });
 
     route.fallback(async || laravel::abort(404));

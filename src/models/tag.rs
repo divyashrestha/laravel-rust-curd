@@ -17,7 +17,7 @@ pub struct Tag {
 
 #[laravel::auth::policy]
 impl TagPolicy {
-    pub fn view(user: Option<&crate::models::User>) -> bool {
+    pub fn view(_user: Option<&crate::models::User>) -> bool {
         true // Public can view
     }
 

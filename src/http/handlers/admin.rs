@@ -6,6 +6,10 @@ use serde_json::json;
 
 use crate::models::{AdminPolicy, User};
 
+pub mod posts;
+pub mod categories;
+pub mod tags;
+
 #[laravel::input]
 #[validate(authenticated)]
 pub struct UpdateRole {

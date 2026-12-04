@@ -15,8 +15,8 @@ pub struct Role {
 
 #[laravel::auth::policy]
 impl RolePolicy {
-    pub fn view(user: &crate::models::User) -> bool {
-        user.is_admin()
+    pub fn view(_user: &crate::models::User) -> bool {
+        false // Roles aren't publicly visible
     }
 
     pub fn manage(user: &crate::models::User) -> bool {

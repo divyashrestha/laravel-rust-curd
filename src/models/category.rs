@@ -1,6 +1,6 @@
-use laravel::model::{BelongsTo, HasMany, model};
+use laravel::model::{HasMany, model};
 
-use crate::models::{Post, User};
+use crate::models::Post;
 
 #[model]
 pub struct Category {
@@ -17,7 +17,7 @@ pub struct Category {
 
 #[laravel::auth::policy]
 impl CategoryPolicy {
-    pub fn view(user: Option<&crate::models::User>) -> bool {
+    pub fn view(_user: Option<&crate::models::User>) -> bool {
         true // Public can view
     }
 

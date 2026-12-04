@@ -24,7 +24,7 @@ pub struct Media {
 
 #[laravel::auth::policy]
 impl MediaPolicy {
-    pub fn view(user: Option<&User>, _media: &Media) -> bool {
+    pub fn view(_user: Option<&User>, _media: &Media) -> bool {
         true // Public can view uploaded media
     }
 
