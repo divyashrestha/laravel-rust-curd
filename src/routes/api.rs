@@ -41,6 +41,13 @@ pub fn routes(route: &mut Router) {
             route.get("/media/{id}", admin::media::show);
             route.post("/media", admin::media::store);
             route.delete("/media/{id}", admin::media::destroy);
+
+            route.get("/comments", admin::comments::index);
+            route.get("/comments/{id}", admin::comments::show);
+            route.put("/comments/{id}/approve", admin::comments::approve);
+            route.put("/comments/{id}/reject", admin::comments::reject);
+            route.put("/comments/{id}/spam", admin::comments::mark_spam);
+            route.delete("/comments/{id}", admin::comments::destroy);
         });
 
     // Public API routes (no auth required)
@@ -55,6 +62,10 @@ pub fn routes(route: &mut Router) {
             route.get("/authors/{slug}", public::authors::show);
             route.get("/search", public::search::search);
             route.get("/feed.xml", public::feed::rss);
+
+            route.post("/posts/{slug}/comments", public::comments::store);
+            route.get("/posts/{slug}/comments", public::comments::index);
+            route.get("/posts/{slug}/comments/{id}", public::comments::show);
         });
 
     route.fallback(async || laravel::abort(404));

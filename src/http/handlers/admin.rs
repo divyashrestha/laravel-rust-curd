@@ -10,6 +10,7 @@ pub mod posts;
 pub mod categories;
 pub mod tags;
 pub mod media;
+pub mod comments;
 
 #[laravel::input]
 #[validate(authenticated)]
