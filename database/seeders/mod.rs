@@ -1,17 +1,16 @@
-use laravel::db::seeder;
-use laravel::model::create;
+mod blog;
+mod roles;
 
-use crate::models::User;
+pub use blog::blog;
+pub use roles::roles;
+
+use laravel::db::seeder;
 
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
-    // User::factory().count(10).create().await?;
+    // Run roles first (creates the role records that users reference)
+    roles().await?;
 
-    create!(User::factory() {
-        name: "Test User",
-        email: "test@example.com",
-    })
-    .await?;
-
-    Ok(())
+    // Then run blog seeder which creates users with those roles
+    blog().await
 }

@@ -1,8 +1,2 @@
-use laravel::event::{Event, listener};
-
-use crate::events::ExampleEvent;
-
-#[listener]
-pub async fn handle_example(event: Event<ExampleEvent>) {
-    tracing::info!(id = event.id, "Example event received");
-}
+// Listeners are auto-discovered via the #[listener] attribute on functions in src/events/
+// No manual registration needed.
