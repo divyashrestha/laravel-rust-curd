@@ -9,23 +9,27 @@ use crate::models::{Comment, CommentPolicy, User};
 pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json::Value>> {
     // Just check that user can manage comments (is admin/editor)
     // Use a simpler approach - check policy directly
-    let _ = user.authorize(CommentPolicy::approve, &Comment {
-        id: 0,
-        uuid: laravel::str::Uuid::nil(),
-        post_id: 0,
-        user_id: 0,
-        parent_comment_id: None,
-        body: String::new(),
-        status: String::new(),
-        created_at: laravel::time::Timestamp::now(),
-        updated_at: laravel::time::Timestamp::now(),
-        deleted_at: None,
-        post: laravel::model::BelongsTo::default(),
-        user: laravel::model::BelongsTo::default(),
-        parent: laravel::model::BelongsTo::default(),
-        replies: laravel::model::HasMany::default(),
-        __connection: laravel::model::__Connection::default(),
-    }).await?;
+    user.authorize(
+        CommentPolicy::approve,
+        &Comment {
+            id: 0,
+            uuid: laravel::str::Uuid::nil(),
+            post_id: 0,
+            user_id: 0,
+            parent_comment_id: None,
+            body: String::new(),
+            status: String::new(),
+            created_at: laravel::time::Timestamp::now(),
+            updated_at: laravel::time::Timestamp::now(),
+            deleted_at: None,
+            post: laravel::model::BelongsTo::default(),
+            user: laravel::model::BelongsTo::default(),
+            parent: laravel::model::BelongsTo::default(),
+            replies: laravel::model::HasMany::default(),
+            __connection: laravel::model::__Connection::default(),
+        },
+    )
+    .await?;
 
     let comments = Comment::query()
         .order_by(Comment::id.desc())
@@ -37,20 +41,14 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json
     Ok(Json(json!({ "data": comments })))
 }
 
-pub async fn show(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let comment = Comment::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(CommentPolicy::approve, &comment).await?;
 
     Ok(Json(json!({ "data": comment })))
 }
 
-pub async fn approve(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn approve(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let mut comment = Comment::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(CommentPolicy::approve, &comment).await?;
 
@@ -59,10 +57,7 @@ pub async fn approve(
     Ok(Json(json!({ "data": comment })))
 }
 
-pub async fn reject(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn reject(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let mut comment = Comment::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(CommentPolicy::approve, &comment).await?;
 
@@ -71,10 +66,7 @@ pub async fn reject(
     Ok(Json(json!({ "data": comment })))
 }
 
-pub async fn mark_spam(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn mark_spam(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let mut comment = Comment::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(CommentPolicy::approve, &comment).await?;
 
@@ -83,10 +75,7 @@ pub async fn mark_spam(
     Ok(Json(json!({ "data": comment })))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let comment = Comment::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(CommentPolicy::approve, &comment).await?;
 

@@ -1,11 +1,10 @@
 use laravel::http::Json;
 use laravel::pagination::Paginator;
 use laravel::prelude::*;
-use serde::Deserialize;
 use serde_json::json;
 
 use crate::models::Post;
-use crate::services::cache::{posts_list_key, post_detail_key, get_or_set};
+use crate::services::cache::{get_or_set, posts_list_key};
 
 #[laravel::query]
 pub struct PostFilters {
@@ -73,7 +72,8 @@ pub async fn list(Query(filters): Query<PostFilters>) -> laravel::Result<Json<se
                 "last_page": paginator.last_page(),
             }
         }))
-    }).await?;
+    })
+    .await?;
 
     Ok(Json(result))
 }
@@ -94,7 +94,8 @@ pub async fn show(Params(slug): Params<String>) -> laravel::Result<Json<serde_js
             .ok_or_else(|| laravel::abort(404))?;
 
         Ok(json!({ "data": post }))
-    }).await?;
+    })
+    .await?;
 
     Ok(Json(post))
 }

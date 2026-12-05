@@ -29,10 +29,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json
     Ok(Json(json!({ "data": tags })))
 }
 
-pub async fn show(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(TagPolicy::manage, ()).await?;
 
     let tag = Tag::find(id).await?.ok_or_else(|| laravel::abort(404))?;
@@ -70,7 +67,11 @@ pub async fn update_tag(
     let mut tag = Tag::find(id).await?.ok_or_else(|| laravel::abort(404))?;
 
     if let Some(name) = &form.name {
-        update!(tag { name: name.clone(), slug: name.slug() }).await?;
+        update!(tag {
+            name: name.clone(),
+            slug: name.slug()
+        })
+        .await?;
     }
 
     // Invalidate tag caches.
@@ -80,10 +81,7 @@ pub async fn update_tag(
     Ok(Json(json!({ "data": tag })))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(TagPolicy::manage, ()).await?;
 
     let tag = Tag::find(id).await?.ok_or_else(|| laravel::abort(404))?;

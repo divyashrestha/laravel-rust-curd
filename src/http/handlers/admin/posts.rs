@@ -5,8 +5,8 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::models::{Post, PostPolicy, Tag, User};
-use crate::services::{markdown, slug};
 use crate::services::cache::invalidate_post_caches;
+use crate::services::{markdown, slug};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -54,10 +54,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json
     Ok(Json(json!({ "data": posts })))
 }
 
-pub async fn show(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let post = Post::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(PostPolicy::view, &post).await?;
 
@@ -108,27 +105,48 @@ pub async fn update_post(
     let mut post = post;
     if let Some(title) = &form.title {
         let new_slug = slug::unique_for_post(title, Some(post.id)).await;
-        update!(post { title: title.clone(), slug: new_slug }).await?;
+        update!(post {
+            title: title.clone(),
+            slug: new_slug
+        })
+        .await?;
     }
     if let Some(excerpt) = &form.excerpt {
-        update!(post { excerpt: excerpt.clone() }).await?;
+        update!(post {
+            excerpt: excerpt.clone()
+        })
+        .await?;
     }
     if let Some(body) = &form.markdown_body {
         let html = markdown::render(body);
         let time = markdown::reading_time_minutes(body);
-        update!(post { markdown_body: body.clone(), html_body: html, reading_time_minutes: time }).await?;
+        update!(post {
+            markdown_body: body.clone(),
+            html_body: html,
+            reading_time_minutes: time
+        })
+        .await?;
     }
     if let Some(category_id) = form.category_id {
-        update!(post { category_id: Some(category_id) }).await?;
+        update!(post {
+            category_id: Some(category_id)
+        })
+        .await?;
     }
     if let Some(status) = &form.status {
         update!(post { status: status.clone() }).await?;
     }
     if let Some(published_at) = form.published_at {
-        update!(post { published_at: Some(published_at) }).await?;
+        update!(post {
+            published_at: Some(published_at)
+        })
+        .await?;
     }
     if let Some(scheduled_at) = form.scheduled_at {
-        update!(post { scheduled_at: Some(scheduled_at) }).await?;
+        update!(post {
+            scheduled_at: Some(scheduled_at)
+        })
+        .await?;
     }
 
     if let Some(tag_ids) = &form.tag_ids {
@@ -142,10 +160,7 @@ pub async fn update_post(
     Ok(Json(json!({ "data": post })))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let post = Post::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(PostPolicy::delete, &post).await?;
 
@@ -158,10 +173,7 @@ pub async fn destroy(
     Ok(Json(json!({ "deleted": true })))
 }
 
-pub async fn publish(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn publish(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let mut post = Post::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(PostPolicy::publish, &post).await?;
 
@@ -178,10 +190,7 @@ pub async fn publish(
     Ok(Json(json!({ "data": post })))
 }
 
-pub async fn archive(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn archive(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let mut post = Post::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(PostPolicy::publish, &post).await?;
 

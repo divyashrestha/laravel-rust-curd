@@ -2,7 +2,7 @@ use laravel::model::{BelongsTo, BelongsToMany, HasMany, model};
 use laravel::str::Uuid;
 use laravel::time::Timestamp;
 
-use crate::models::{Category, Comment, Media, Tag, User};
+use crate::models::{Category, Comment, Tag, User};
 
 #[model(searchable)]
 pub struct Post {
@@ -46,10 +46,7 @@ impl laravel::search::Searchable for Post {}
 #[laravel::auth::policy]
 impl PostPolicy {
     pub fn view(user: Option<&User>, post: &Post) -> bool {
-        post.status == "published"
-            && post
-                .published_at
-                .is_some_and(|p| p <= laravel::now().timestamp())
+        post.status == "published" && post.published_at.is_some_and(|p| p <= laravel::now().timestamp())
             || user.is_some_and(|u| u.id == post.user_id)
             || user.is_some_and(|u| u.is_admin() || u.is_editor())
     }

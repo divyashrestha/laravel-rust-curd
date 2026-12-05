@@ -53,8 +53,16 @@ pub async fn blog() -> laravel::Result<()> {
 
     // Ten tags.
     let tag_names = [
-        "rust", "laravel", "web-dev", "react", "typescript", "ux", "startups",
-        "productivity", "photography", "recipes",
+        "rust",
+        "laravel",
+        "web-dev",
+        "react",
+        "typescript",
+        "ux",
+        "startups",
+        "productivity",
+        "photography",
+        "recipes",
     ];
     let mut tag_ids = Vec::new();
     for name in tag_names {
@@ -107,9 +115,7 @@ pub async fn blog() -> laravel::Result<()> {
 
         // Attach two tags to each post.
         let tag_ids_to_attach = [tag_ids[i % tag_ids.len()], tag_ids[(i + 3) % tag_ids.len()]];
-        post.tags()
-            .attach(&tag_ids_to_attach)
-            .await?;
+        post.tags().attach(&tag_ids_to_attach).await?;
     }
 
     Ok(())

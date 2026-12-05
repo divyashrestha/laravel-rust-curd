@@ -9,12 +9,7 @@ const MAX_WIDTH: u32 = 4096;
 const MAX_HEIGHT: u32 = 4096;
 
 /// Allowed MIME types.
-const ALLOWED_MIMES: &[&str] = &[
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-];
+const ALLOWED_MIMES: &[&str] = &["image/jpeg", "image/png", "image/webp", "image/gif"];
 
 /// Uploaded file info from the request.
 #[derive(Debug)]
@@ -44,9 +39,8 @@ pub fn validate_upload(file: &UploadedFile) -> laravel::Result<()> {
     }
 
     // Check image dimensions.
-    let img = image::load_from_memory(&file.data).map_err(|e| {
-        laravel::Error::msg(format!("Failed to decode image: {e}"))
-    })?;
+    let img =
+        image::load_from_memory(&file.data).map_err(|e| laravel::Error::msg(format!("Failed to decode image: {e}")))?;
     let (width, height) = img.dimensions();
     if width > MAX_WIDTH || height > MAX_HEIGHT {
         return Err(laravel::Error::msg(format!(
@@ -62,17 +56,14 @@ pub fn validate_upload(file: &UploadedFile) -> laravel::Result<()> {
 ///
 /// Returns the original image data and a map of WebP variants.
 pub fn generate_variants(data: &[u8]) -> laravel::Result<(Vec<u8>, serde_json::Value)> {
-    let img = image::load_from_memory(data).map_err(|e| {
-        laravel::Error::msg(format!("Failed to decode image: {e}"))
-    })?;
+    let img = image::load_from_memory(data).map_err(|e| laravel::Error::msg(format!("Failed to decode image: {e}")))?;
 
     let mut variants = serde_json::Map::new();
 
     // Generate WebP at 80% quality.
     let mut webp_buf = Cursor::new(Vec::new());
-    img.write_to(&mut webp_buf, ImageFormat::WebP).map_err(|e| {
-        laravel::Error::msg(format!("Failed to encode WebP: {e}"))
-    })?;
+    img.write_to(&mut webp_buf, ImageFormat::WebP)
+        .map_err(|e| laravel::Error::msg(format!("Failed to encode WebP: {e}")))?;
     let webp_data = webp_buf.into_inner();
 
     variants.insert(
@@ -87,9 +78,9 @@ pub fn generate_variants(data: &[u8]) -> laravel::Result<(Vec<u8>, serde_json::V
     // Also generate a thumbnail WebP (max 400px on longest side).
     let thumbnail = img.thumbnail(400, 400);
     let mut thumb_buf = Cursor::new(Vec::new());
-    thumbnail.write_to(&mut thumb_buf, ImageFormat::WebP).map_err(|e| {
-        laravel::Error::msg(format!("Failed to encode thumbnail WebP: {e}"))
-    })?;
+    thumbnail
+        .write_to(&mut thumb_buf, ImageFormat::WebP)
+        .map_err(|e| laravel::Error::msg(format!("Failed to encode thumbnail WebP: {e}")))?;
     let thumb_data = thumb_buf.into_inner();
 
     variants.insert(

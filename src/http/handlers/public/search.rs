@@ -1,7 +1,6 @@
 use laravel::http::Json;
 use laravel::pagination::Paginator;
 use laravel::prelude::*;
-use serde::Deserialize;
 use serde_json::json;
 
 use crate::models::Post;

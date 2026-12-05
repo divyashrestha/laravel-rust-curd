@@ -6,11 +6,11 @@ use serde_json::json;
 
 use crate::models::{AdminPolicy, User};
 
-pub mod posts;
 pub mod categories;
-pub mod tags;
-pub mod media;
 pub mod comments;
+pub mod media;
+pub mod posts;
+pub mod tags;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -19,9 +19,7 @@ pub struct UpdateRole {
     pub role_id: u64,
 }
 
-pub async fn index(
-    user: Authenticated<User>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(AdminPolicy::manage_users, ()).await?;
 
     let users = User::query().order_by(User::id.desc()).get().await?;
@@ -29,15 +27,10 @@ pub async fn index(
     Ok(Json(json!({ "data": users })))
 }
 
-pub async fn show(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(AdminPolicy::manage_users, ()).await?;
 
-    let target = User::find(id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let target = User::find(id).await?.ok_or_else(|| laravel::abort(404))?;
 
     Ok(Json(json!({ "data": target })))
 }
@@ -49,28 +42,24 @@ pub async fn update_role(
 ) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(AdminPolicy::assign_roles, ()).await?;
 
-    let mut target = User::find(id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let mut target = User::find(id).await?.ok_or_else(|| laravel::abort(404))?;
 
-    let updated = update!(target { role_id: Some(input.role_id) }).await?;
+    update!(target {
+        role_id: Some(input.role_id)
+    })
+    .await?;
 
-    Ok(Json(json!({ "data": updated })))
+    Ok(Json(json!({ "data": target })))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(AdminPolicy::manage_users, ()).await?;
 
     if user.id == id {
         return Err(laravel::Error::msg("You cannot delete your own account."));
     }
 
-    let target = User::find(id)
-        .await?
-        .ok_or_else(|| laravel::abort(404))?;
+    let target = User::find(id).await?.ok_or_else(|| laravel::abort(404))?;
 
     target.delete().await?;
 

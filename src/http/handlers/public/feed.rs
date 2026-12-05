@@ -1,9 +1,8 @@
+use chrono::{DateTime, Utc};
 use laravel::http::Response;
-use laravel::prelude::*;
 use quick_xml::Writer;
-use quick_xml::events::{BytesStart, Event, BytesText, BytesEnd};
+use quick_xml::events::{BytesEnd, BytesStart, BytesText, Event};
 use std::io::Cursor;
-use chrono::{DateTime, Utc, TimeZone};
 
 use crate::models::Post;
 
@@ -29,10 +28,11 @@ pub async fn rss() -> laravel::Result<Response> {
     )))?;
 
     // <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
-    let mut rss_attrs = Vec::new();
-    rss_attrs.push(("version", "2.0"));
-    rss_attrs.push(("xmlns:atom", "http://www.w3.org/2005/Atom"));
-    rss_attrs.push(("xmlns:content", "http://purl.org/rss/1.0/modules/content/"));
+    let rss_attrs = vec![
+        ("version", "2.0"),
+        ("xmlns:atom", "http://www.w3.org/2005/Atom"),
+        ("xmlns:content", "http://purl.org/rss/1.0/modules/content/"),
+    ];
     writer.write_event(Event::Start(BytesStart::new("rss").with_attributes(rss_attrs)))?;
 
     // <channel>
@@ -46,10 +46,11 @@ pub async fn rss() -> laravel::Result<Response> {
     write_element(&mut writer, "lastBuildDate", &chrono::Utc::now().to_rfc2822());
 
     // Atom self link
-    let mut atom_attrs = Vec::new();
-    atom_attrs.push(("href", "http://localhost:8000/api/feed.xml"));
-    atom_attrs.push(("rel", "self"));
-    atom_attrs.push(("type", "application/rss+xml"));
+    let atom_attrs = vec![
+        ("href", "http://localhost:8000/api/feed.xml"),
+        ("rel", "self"),
+        ("type", "application/rss+xml"),
+    ];
     writer.write_event(Event::Empty(BytesStart::new("atom:link").with_attributes(atom_attrs)))?;
 
     // Items
@@ -57,8 +58,16 @@ pub async fn rss() -> laravel::Result<Response> {
         writer.write_event(Event::Start(BytesStart::new("item")))?;
 
         write_element(&mut writer, "title", &post.title);
-        write_element(&mut writer, "link", &format!("http://localhost:8000/blog/{}", post.slug));
-        write_element(&mut writer, "guid", &format!("http://localhost:8000/blog/{}", post.slug));
+        write_element(
+            &mut writer,
+            "link",
+            &format!("http://localhost:8000/blog/{}", post.slug),
+        );
+        write_element(
+            &mut writer,
+            "guid",
+            &format!("http://localhost:8000/blog/{}", post.slug),
+        );
         write_element(&mut writer, "description", &post.excerpt.unwrap_or_default());
 
         // content:encoded for full content
@@ -96,8 +105,7 @@ pub async fn rss() -> laravel::Result<Response> {
     let xml = writer.into_inner().into_inner();
     let body = String::from_utf8(xml).unwrap();
 
-    Ok(Response::new(body)
-        .with_header("Content-Type", "application/rss+xml; charset=utf-8"))
+    Ok(Response::new(body).with_header("Content-Type", "application/rss+xml; charset=utf-8"))
 }
 
 fn write_element(writer: &mut Writer<Cursor<Vec<u8>>>, name: &str, content: &str) {

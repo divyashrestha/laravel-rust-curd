@@ -2,7 +2,6 @@ use laravel::auth::Authenticated;
 use laravel::http::Json;
 use laravel::model::create;
 use laravel::prelude::*;
-use serde::Deserialize;
 use serde_json::json;
 
 use crate::models::{Comment, CommentPolicy, Post, User};
@@ -52,9 +51,7 @@ pub async fn store(
     Ok(Json(json!({ "data": comment })))
 }
 
-pub async fn index(
-    Params(slug): Params<String>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn index(Params(slug): Params<String>) -> laravel::Result<Json<serde_json::Value>> {
     let post = Post::query()
         .filter(Post::slug.eq(slug))
         .filter(Post::status.eq("published"))
@@ -77,9 +74,7 @@ pub async fn index(
     Ok(Json(json!({ "data": comments })))
 }
 
-pub async fn show(
-    Params((slug, id)): Params<(String, u64)>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(Params((slug, id)): Params<(String, u64)>) -> laravel::Result<Json<serde_json::Value>> {
     let post = Post::query()
         .filter(Post::slug.eq(slug))
         .filter(Post::status.eq("published"))

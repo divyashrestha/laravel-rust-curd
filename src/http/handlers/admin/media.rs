@@ -23,10 +23,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json
     Ok(Json(json!({ "data": media })))
 }
 
-pub async fn show(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let media = Media::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(MediaPolicy::view, &media).await?;
 
@@ -44,7 +41,10 @@ pub async fn store(
     let content_type = file.content_type().unwrap_or("application/octet-stream").to_string();
 
     // Generate WebP variants.
-    let file_bytes = file.bytes().await.map_err(|e| laravel::Error::msg(format!("Failed to read file: {e}")))?;
+    let file_bytes = file
+        .bytes()
+        .await
+        .map_err(|e| laravel::Error::msg(format!("Failed to read file: {e}")))?;
     let (_processed_data, variants) = generate_variants(&file_bytes)?;
 
     // Store the original file to the media disk.
@@ -75,10 +75,7 @@ pub async fn store(
     Ok(Json(json!({ "data": media })))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     let media = Media::find(id).await?.ok_or_else(|| laravel::abort(404))?;
     user.authorize(MediaPolicy::delete, &media).await?;
 

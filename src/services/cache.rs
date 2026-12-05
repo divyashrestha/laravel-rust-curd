@@ -1,8 +1,4 @@
-use laravel::cache::{get, put, forget};
-use laravel::prelude::*;
 use laravel::time::ToSpan;
-
-use crate::models::{Post, Category, Tag, Media};
 
 /// Cache TTL (5 minutes).
 fn cache_ttl() -> laravel::time::Span {

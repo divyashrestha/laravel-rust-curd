@@ -29,10 +29,7 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Json<serde_json
     Ok(Json(json!({ "data": categories })))
 }
 
-pub async fn show(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(CategoryPolicy::manage, ()).await?;
 
     let category = Category::find(id).await?.ok_or_else(|| laravel::abort(404))?;
@@ -70,7 +67,11 @@ pub async fn update_category(
     let mut category = Category::find(id).await?.ok_or_else(|| laravel::abort(404))?;
 
     if let Some(name) = &form.name {
-        update!(category { name: name.clone(), slug: name.slug() }).await?;
+        update!(category {
+            name: name.clone(),
+            slug: name.slug()
+        })
+        .await?;
     }
 
     // Invalidate category caches.
@@ -80,10 +81,7 @@ pub async fn update_category(
     Ok(Json(json!({ "data": category })))
 }
 
-pub async fn destroy(
-    user: Authenticated<User>,
-    Params(id): Params<u64>,
-) -> laravel::Result<Json<serde_json::Value>> {
+pub async fn destroy(user: Authenticated<User>, Params(id): Params<u64>) -> laravel::Result<Json<serde_json::Value>> {
     user.authorize(CategoryPolicy::manage, ()).await?;
 
     let category = Category::find(id).await?.ok_or_else(|| laravel::abort(404))?;
